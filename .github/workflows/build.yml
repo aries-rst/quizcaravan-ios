@@ -1,0 +1,61 @@
+name: iOS Build
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'QuizCaravan/**', project.yml, 'tools/shots*', .github/workflows/build.yml ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    # GitHub is often out of Mac machines: ask for several kinds, the first free one does the work
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26, macos-26-intel, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select latest available Xcode
+        run: |
+          LATEST=$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -n 1)
+          sudo xcode-select -s "$LATEST/Contents/Developer"
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Resolve Swift Package dependencies
+        run: |
+          xcodebuild -resolvePackageDependencies \
+            -project QuizCaravan.xcodeproj \
+            -scheme QuizCaravan
+
+      - name: Build (unsigned, simulator)
+        run: |
+          set -o pipefail
+          xcodebuild build -project QuizCaravan.xcodeproj -scheme QuizCaravan -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/build.log" 2>&1 || true
+          grep -E "error:|warning: .*(deprecat|unused)|took [0-9]+ms|BUILD (SUCCEEDED|FAILED)" "$RUNNER_TEMP/build.log" | sort -u | head -80 | tee "$RUNNER_TEMP/build.txt"
+
+      - name: Screenshots
+        timeout-minutes: 40
+        run: |
+          mkdir -p "$RUNNER_TEMP/shots"; cp "$RUNNER_TEMP/build.txt" "$RUNNER_TEMP/shots/"; xcodebuild -version >> "$RUNNER_TEMP/shots/build.txt"
+          grep -q "BUILD SUCCEEDED" "$RUNNER_TEMP/build.txt" || exit 0
+          APP=$(ls -d "$RUNNER_TEMP"/dd/Build/Products/Debug-iphonesimulator/*.app | head -n 1)
+          python3 tools/shots.py "$APP" "$RUNNER_TEMP/shots" $(cat tools/shots.txt) || true
+
+      - name: Put the pictures into the branch "shots"
+        run: |
+          cd "$RUNNER_TEMP/shots"; git init -q -b shots; git config user.name ci; git config user.email ci@users.noreply.github.com; git add -A; git commit -qm "$GITHUB_SHA"
+          git push -fq "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" shots
+          grep -q "BUILD SUCCEEDED" build.txt
