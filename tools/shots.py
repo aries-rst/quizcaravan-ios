@@ -10,13 +10,21 @@ u = sh("xcrun", "simctl", "create", "shots", t["identifier"], r["identifier"]).s
 sh("xcrun", "simctl", "boot", u); sh("xcrun", "simctl", "bootstatus", u, "-b")
 sh("xcrun", "simctl", "status_bar", u, "override", "--time", "9:41", "--batteryState", "charged", "--batteryLevel", "100", "--cellularBars", "4", "--wifiBars", "3")
 print(sh("xcrun", "simctl", "install", u, app).stderr); b = "com.aries-rst.quizcaravan.app"
-for n in names:
+log = []
+def shot(n, keep=True):
+    """launches the app on a screen, waits for it to be drawn, returns the seconds it took or None"""
     sh("xcrun", "simctl", "terminate", u, b); e = sh("xcrun", "simctl", "launch", u, b, "-shot", n).stderr
-    p = f"{out}/{n}.png"
-    for _ in range(20):  # a slow machine shows the empty launch screen for a while
-        time.sleep(3); e2 = sh("xcrun", "simctl", "io", u, "screenshot", "--type=png", p).stderr
-        if os.path.exists(p) and os.path.getsize(p) > 150000: break
-    time.sleep(3)
-    e += sh("xcrun", "simctl", "io", u, "screenshot", "--type=png", p).stderr
-    print(n, "" if "Wrote" in e else e)
+    p, t0 = f"{out}/{n}.png" if keep else "/tmp/probe.png", time.time()
+    while time.time() - t0 < 75:  # a slow machine shows the empty launch screen for a while
+        time.sleep(1); sh("xcrun", "simctl", "io", u, "screenshot", "--type=png", p)
+        if os.path.exists(p) and os.path.getsize(p) > 150000:
+            d = time.time() - t0; time.sleep(3 if keep else 0); sh("xcrun", "simctl", "io", u, "screenshot", "--type=png", p); return round(d, 1)
+        if os.path.exists(p): os.remove(p)
+    print(n, "stayed empty", e); return None
+for n in names:
+    d = shot(n); log.append(f"{n} {d}")
+    if d is None: log.append(f"{n} again {shot(n)}")
+# is the start reliable? twelve cold starts in a row
+log.append("starts " + " ".join(str(shot(n, False)) for n in ["flags_en", "sea_en_2", "map_ru"] * 4))
+open(f"{out}/times.txt", "w").write(r["name"] + "\n" + "\n".join(log)); print("\n".join(log))
 print(sh("bash", "-c", "ls ~/Library/Logs/DiagnosticReports | grep -i quiz").stdout)
