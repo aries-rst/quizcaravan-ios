@@ -53,6 +53,7 @@ struct Icon: View {
 enum Ico {
     static let back = "M19 12H5M11 6l-6 6 6 6", next = "M5 12h14M13 6l6 6-6 6", tune = "M4 7h9M19 7h1M4 17h1M11 17h9M16 4c4 0 4 6 0 6s-4-6 0-6M8 14c4 0 4 6 0 6s-4-6 0-6", lock = "M6 11h12v9H6zM9 11V8c0-4 6-4 6 0v3"
     static let star = "M12 3l2.7 5.8 6.3.7-4.700 4.300 1.300 6.200L12 16.900 6.400 20l1.300-6.200L3 9.500l6.300-.7z", ok = "M5 13l4 4L19 7", no = "M6 6l12 12M18 6L6 18", out = "M9 6h9v9M18 6L6 18"
+    static let speaker = "M4 9.500h3.500L12 5.500v13L7.500 14.500H4zM15.500 9c1.700 1.700 1.700 4.300 0 6M18 6.500c3.200 3.200 3.200 7.800 0 11", mute = "M4 9.500h3.500L12 5.500v13L7.500 14.500H4zM16 9.500l5 5M21 9.500l-5 5", note = "M9 18V6l10-2v12M9 18c0 3-5 3-5 0s5-3 5 0M19 16c0 3-5 3-5 0s5-3 5 0"
 }
 /// one to three stars
 struct Stars: View {
@@ -115,6 +116,36 @@ struct Round: View {
     let icon: String, label: String; var bg = Color.white; var ink = Pal.ink; let tap: () -> Void
     var body: some View { Button(action: tap) { Icon(icon, 22, ink, 2.4).frame(width: 44, height: 44).background(Circle().fill(bg)) }.buttonStyle(Press()).accessibilityLabel(label) }
 }
+/// the speaker that stands on every screen: opens two volume sliders
+struct Speaker: View {
+    @ObservedObject var app: App
+    var bg = Color.white.opacity(0.2), ink = Color.white
+    @State private var open = Shots.volume
+    var body: some View {
+        Round(icon: app.audio.sound < 0.02 && app.audio.music < 0.02 ? Ico.mute : Ico.speaker, label: L("Громкость", "Volume", "Ovoz balandligi"), bg: bg, ink: ink) { app.audio.play("menu_click"); open = true }
+            .sheet(isPresented: $open) {
+                VStack(alignment: .leading, spacing: 18) {
+                    HStack { Text(L("Громкость", "Volume", "Ovoz balandligi")).font(.head(23, bold: true)).accessibilityAddTraits(.isHeader); Spacer(); Round(icon: Ico.no, label: L("Закрыть", "Close", "Yopish")) { open = false } }
+                    Volumes(app: app); Spacer(minLength: 0)
+                }.foregroundColor(Pal.ink).padding(22).frame(maxWidth: .infinity, maxHeight: .infinity).background(Pal.bg.ignoresSafeArea()).presentationDetents([.height(290)]).presentationDragIndicator(.visible).preferredColorScheme(.light)
+            }
+    }
+}
+struct Volumes: View {
+    @ObservedObject var app: App
+    var body: some View {
+        VStack(spacing: 14) {
+            if app.audio.hasMusic { line(L("Музыка", "Music", "Musiqa"), Ico.note, app.audio.music) { app.audio.setMusic($0) } }
+            line(L("Звуки", "Sounds", "Tovushlar"), Ico.speaker, app.audio.sound) { app.audio.setSound($0) }
+        }
+    }
+    private func line(_ name: String, _ icon: String, _ v: Double, _ set: @escaping (Double) -> Void) -> some View {
+        VStack(spacing: 2) {
+            HStack(spacing: 9) { Icon(icon, 20); Text(name).font(.text(16, 600)); Spacer(); Text("\(Int((v * 100).rounded()))%").font(.text(14)).foregroundColor(Pal.grey) }
+            Slider(value: Binding(get: { v }, set: { set($0); app.changed() }), in: 0...1) { editing in if !editing && icon == Ico.speaker { app.audio.play("correct") } }.tint(Pal.red).accessibilityLabel(name)
+        }
+    }
+}
 /// header of the inner screens: the way back, title, one line under it
 struct Head: View {
     @ObservedObject var app: App
@@ -123,7 +154,7 @@ struct Head: View {
         HStack(spacing: 12) {
             Round(icon: Ico.back, label: L("Назад", "Back", "Orqaga")) { app.audio.play("menu_click"); app.show(back) }
             VStack(alignment: .leading, spacing: 1) { Text(title).font(.head(23, bold: true)).lineLimit(2).minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader); if !sub.isEmpty { Text(sub).font(.text(14)).foregroundColor(Pal.grey) } }
-            Spacer(minLength: 0)
+            Spacer(minLength: 0); Speaker(app: app, bg: .white, ink: Pal.ink)
         }.foregroundColor(Pal.ink).padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 10)
     }
 }

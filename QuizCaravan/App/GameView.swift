@@ -31,6 +31,7 @@ struct GameView: View {
                 HStack { Text(g.title).font(.text(14, 600)).lineLimit(1); Spacer(); Text(L("\(g.i + 1) из \(g.asks.count)", "\(g.i + 1) of \(g.asks.count)", "\(g.i + 1) / \(g.asks.count)")).font(.text(14)) }.foregroundColor(.white)
                 Bar(v: Double(g.i + (done ? 1 : 0)) / Double(g.asks.count), color: Pal.sun, back: .white.opacity(0.25))
             }
+            Speaker(app: app)
         }.padding(.horizontal, 20).padding(.top, 8)
     }
     private func q(_ s: String, _ size: CGFloat = 24) -> some View { Text(s).font(.head(size, bold: true)).foregroundColor(.white).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader) }

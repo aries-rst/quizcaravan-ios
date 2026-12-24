@@ -32,7 +32,7 @@ struct MapView: View {
         return VStack(spacing: 12) {
             HStack {
                 VStack(alignment: .leading, spacing: 1) { Text(L("Караван знаний", "Quiz Caravan", "Bilim karvoni")).font(.head(29, bold: true)).lineLimit(1).minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader); Text(m.rank).font(.text(15, 500)).foregroundColor(Pal.sun) }
-                Spacer(); Round(icon: Ico.tune, label: L("Настройки", "Settings", "Sozlamalar"), bg: .white.opacity(0.18), ink: .white) { app.audio.play("menu_click"); app.show(.settings) }
+                Spacer(); Speaker(app: app, bg: .white.opacity(0.18)); Round(icon: Ico.tune, label: L("Настройки", "Settings", "Sozlamalar"), bg: .white.opacity(0.18), ink: .white) { app.audio.play("menu_click"); app.show(.settings) }
             }
             HStack(spacing: 8) {
                 stat("\(m.d.points)", plural(m.d.points, L("очко", "point", "ochko"), L("очка", "points", "ochko"), L("очков", "points", "ochko")))
@@ -88,7 +88,7 @@ struct CityView: View {
         let got = app.meta.stars(topic), of = Quiz.levels(topic).count * 3
         return HStack(alignment: .top, spacing: 8) {
             VStack(alignment: .leading, spacing: 7) {
-                Round(icon: Ico.back, label: L("Назад", "Back", "Orqaga"), bg: .white.opacity(0.2), ink: .white) { app.audio.play("menu_click"); app.show(.map) }.padding(.bottom, 4)
+                HStack(spacing: 10) { Round(icon: Ico.back, label: L("Назад", "Back", "Orqaga"), bg: .white.opacity(0.2), ink: .white) { app.audio.play("menu_click"); app.show(.map) }; Speaker(app: app) }.padding(.bottom, 4)
                 Text(topic.name).font(.head(28, bold: true)).lineLimit(2).minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader)
                 Text(topic.how).font(.text(15)).fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 8) { Svg(Ico.star).fill(Pal.sun).frame(width: 16, height: 16); Text("\(got) / \(of)").font(.text(14, 600)); Bar(v: Double(got) / Double(max(of, 1)), color: Pal.sun, back: .white.opacity(0.25)) }.padding(.top, 3).accessibilityElement(children: .combine)
@@ -150,7 +150,7 @@ struct ResultView: View {
                 Button { app.share(L("Мой результат в «Караване знаний»: \(g.title), \(g.right) из \(g.asks.count)", "My result in Quiz Caravan: \(g.title), \(g.right) of \(g.asks.count)", "«Bilim karvoni»dagi natijam: \(g.title), \(g.asks.count) tadan \(g.right) ta")) } label: { Text(L("Поделиться результатом", "Share the result", "Natijani ulashish")).font(.text(16, 600)).frame(maxWidth: .infinity, minHeight: 44) }
             }.padding(.horizontal, 20).padding(.top, 8)
             AdBanner(app: app)
-        }.foregroundColor(.white).background(VStack(spacing: 0) { Color(0x0E0B33); Art("night").aspectRatio(430 / 420, contentMode: .fit); Color(0x3F2162) }.ignoresSafeArea()).onAppear { shown = true }
+        }.foregroundColor(.white).background(VStack(spacing: 0) { Color(0x0E0B33); Art("night").aspectRatio(430 / 420, contentMode: .fit); Color(0x3F2162) }.ignoresSafeArea()).overlay(alignment: .topTrailing) { Speaker(app: app).padding(.trailing, 18).padding(.top, 8) }.onAppear { shown = true }
     }
     private func go(_ f: @escaping () -> Void) { app.audio.play("menu_click"); app.afterRound(f) }
     private var sep: some View { Rectangle().fill(Pal.soft).frame(height: 1).padding(.horizontal, 16) }
@@ -199,7 +199,7 @@ struct ShelfView: View {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: 3), spacing: 14) { ForEach(items) { cell($0) } }.padding(.horizontal, 20).padding(.vertical, 6)
                 }
             }
-        }.sheet(item: $open) { i in FindCard(topic: topic, item: i) }
+        }.sheet(item: $open) { i in FindCard(app: app, topic: topic, item: i) }
     }
     private var empty: some View { VStack(spacing: 12) { Camel().frame(width: 110); Text(L("Здесь появятся вопросы, на которые вы ответили верно.", "Questions you answered correctly will appear here.", "To'g'ri javob bergan savollaringiz shu yerda paydo bo'ladi.")).font(.text(15)).foregroundColor(Pal.grey).multilineTextAlignment(.center) }.padding(40) }
     static func title(_ i: Item, _ t: Topic) -> String { t == .movies ? tr(i.n) : t == .capitals ? "\(tr(i.n)), \(tr(i.c))" : i.q != nil ? tr(i.q) : tr(i.n) }
@@ -213,11 +213,12 @@ struct ShelfView: View {
 }
 /// a find in full: picture, name, fact, author of the photo
 struct FindCard: View {
+    @ObservedObject var app: App
     let topic: Topic, item: Item
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         VStack(spacing: 0) {
-            HStack { Spacer(); Round(icon: Ico.no, label: L("Закрыть", "Close", "Yopish")) { dismiss() } }.padding(16)
+            HStack { Speaker(app: app, bg: .white, ink: Pal.ink); Spacer(); Round(icon: Ico.no, label: L("Закрыть", "Close", "Yopish")) { dismiss() } }.padding(16)
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     if let p = item.img { Pic(topic: topic, name: p, whole: true).padding(topic == .flags || topic == .capitals ? 16 : 0).frame(height: 300).background(Color.white).clipShape(RoundedRectangle(cornerRadius: 22)) }
@@ -244,9 +245,8 @@ struct SettingsView: View {
                     Text(L("Язык", "Language", "Til")).font(.text(15, 600))
                     HStack(spacing: 8) { ForEach(Lang.all, id: \.0) { l in let on = Lang.code == l.0; Button { app.setLang(l.0) } label: { Text(l.1).font(.text(15, 600)).lineLimit(1).minimumScaleFactor(0.8).foregroundColor(on ? .white : Pal.ink).frame(maxWidth: .infinity, minHeight: 48).background(RoundedRectangle(cornerRadius: 14).fill(on ? Pal.ink : .white)) }.buttonStyle(Press()).accessibilityAddTraits(on ? .isSelected : []) } }.padding(.top, -8)
                     premium
+                    Volumes(app: app).padding(16).background(Slab(bg: .white, r: 20, edge: 0.12)).padding(.bottom, 4)
                     VStack(spacing: 0) {
-                        row(L("Звуки", "Sounds", "Tovushlar"), app.audio.on ? L("включены", "on", "yoqilgan") : L("выключены", "off", "o'chirilgan")) { app.audio.toggle(); app.changed() }; sep
-                        if app.audio.hasMusic { row(L("Музыка", "Music", "Musiqa"), app.audio.music ? L("включена", "on", "yoqilgan") : L("выключена", "off", "o'chirilgan")) { app.audio.toggleMusic(); app.changed() }; sep }
                         row(L("Восстановить покупку", "Restore purchase", "Xaridni tiklash"), app.premium.busy ? "…" : "") { app.premium.restore() }; sep
                         row(L("Авторы изображений и лицензии", "Image authors and licences", "Rasm mualliflari va litsenziyalar"), "\(Quiz.credits.count)") { app.show(.credits) }
                         if AdManager.privacyRequired { sep; row(L("Настройки рекламы", "Ad privacy options", "Reklama sozlamalari"), "") { AdManager.showPrivacy() } }
@@ -283,7 +283,7 @@ struct CreditsView: View {
             Head(app: app, title: L("Авторы и лицензии", "Authors and Licences", "Mualliflar va litsenziyalar"), sub: "", back: .settings)
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 8) {
-                    Text(L("Изображения взяты с Wikimedia Commons, из собраний музеев и архивов. Размер изменён, некоторые обрезаны. Лицензии Creative Commons: creativecommons.org/licenses. Очертания стран: Natural Earth. Флаги: Wikimedia Commons. Шрифты Rubik и Golos Text: SIL Open Font License 1.1. Приложение не связано с актёрами, студиями и правообладателями фильмов.", "The images come from Wikimedia Commons, museum collections and archives. They were resized, some were cropped. Creative Commons licences: creativecommons.org/licenses. Country shapes: Natural Earth. Flags: Wikimedia Commons. Rubik and Golos Text fonts: SIL Open Font License 1.1. The app is not affiliated with the actors, studios or owners of the films.", "Rasmlar Wikimedia Commons, muzey to'plamlari va arxivlardan olingan. O'lchami o'zgartirilgan, ayrimlari qirqilgan. Creative Commons litsenziyalari: creativecommons.org/licenses. Mamlakatlar qiyofasi: Natural Earth. Bayroqlar: Wikimedia Commons. Rubik va Golos Text shriftlari: SIL Open Font License 1.1. Ilova aktyorlar, studiyalar va filmlar egalari bilan bog'liq emas.")).font(.text(14)).foregroundColor(Pal.grey).padding(.bottom, 6)
+                    Text(L("Изображения взяты с Wikimedia Commons, из собраний музеев и архивов. Размер изменён, некоторые обрезаны. Лицензии Creative Commons: creativecommons.org/licenses. Музыка: leberch, ebunny, miromaxmusic, paulyudin, reganati (Pixabay). Очертания стран: Natural Earth. Флаги: Wikimedia Commons. Шрифты Rubik и Golos Text: SIL Open Font License 1.1. Приложение не связано с актёрами, студиями и правообладателями фильмов.", "The images come from Wikimedia Commons, museum collections and archives. They were resized, some were cropped. Creative Commons licences: creativecommons.org/licenses. Music: leberch, ebunny, miromaxmusic, paulyudin, reganati (Pixabay). Country shapes: Natural Earth. Flags: Wikimedia Commons. Rubik and Golos Text fonts: SIL Open Font License 1.1. The app is not affiliated with the actors, studios or owners of the films.", "Rasmlar Wikimedia Commons, muzey to'plamlari va arxivlardan olingan. O'lchami o'zgartirilgan, ayrimlari qirqilgan. Creative Commons litsenziyalari: creativecommons.org/licenses. Musiqa: leberch, ebunny, miromaxmusic, paulyudin, reganati (Pixabay). Mamlakatlar qiyofasi: Natural Earth. Bayroqlar: Wikimedia Commons. Rubik va Golos Text shriftlari: SIL Open Font License 1.1. Ilova aktyorlar, studiyalar va filmlar egalari bilan bog'liq emas.")).font(.text(14)).foregroundColor(Pal.grey).padding(.bottom, 6)
                     ForEach(Topic.allCases) { t in
                         let l = Quiz.credits.filter { $0.t == t.rawValue }
                         if !l.isEmpty { Text(t.name).font(.head(18)).padding(.top, 10); ForEach(l.indices, id: \.self) { k in item(l[k]) } }

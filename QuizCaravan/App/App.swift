@@ -72,6 +72,7 @@ struct LangView: View {
             ForEach(Lang.all, id: \.0) { l in Big(l.1, Pal.cream, Pal.ink) { app.setLang(l.0) } }
         }.padding(.horizontal, 40).padding(.bottom, 40).frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(VStack(spacing: 0) { Color(0x2B1656); Art("hero").aspectRatio(430 / 420, contentMode: .fit); LinearGradient(colors: [Color(0xE5893F), Color(0x9E3F55)], startPoint: .top, endPoint: .bottom).frame(maxHeight: .infinity) }.ignoresSafeArea())
+            .overlay(alignment: .topTrailing) { Speaker(app: app).padding(.trailing, 18).padding(.top, 8) }
     }
 }
 /// the camel of the caravan

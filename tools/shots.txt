@@ -30,3 +30,4 @@ movies_ru_1_a
 truelie_ru_2_a
 flags_ru_1_b
 cats_ru_2
+vol_ru

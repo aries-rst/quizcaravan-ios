@@ -8,6 +8,8 @@ enum Shots {
     private static let name: String? = nil
     #endif
     static var active: Bool { name != nil }
+    /// "vol": the volume sliders over the map
+    static var volume: Bool { name?.hasPrefix("vol") == true }
     static func run(_ app: App) {
         #if DEBUG
         guard let s = name else { return }
