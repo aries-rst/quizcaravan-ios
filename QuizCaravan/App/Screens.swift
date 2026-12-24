@@ -66,6 +66,9 @@ struct MapView: View {
     }
 }
 
+/// round corners at the bottom only
+struct RoundedCorner: Shape { let r: CGFloat; init(_ r: CGFloat) { self.r = r }; func path(in b: CGRect) -> Path { Path(UIBezierPath(roundedRect: b, byRoundingCorners: [.bottomLeft, .bottomRight], cornerRadii: CGSize(width: r, height: r)).cgPath) } }
+
 // MARK: a city and its levels
 struct CityView: View {
     @ObservedObject var app: App
@@ -91,7 +94,7 @@ struct CityView: View {
                 HStack(spacing: 8) { Svg(Ico.star).fill(Pal.sun).frame(width: 16, height: 16); Text("\(got) / \(of)").font(.text(14, 600)); Bar(v: Double(got) / Double(max(of, 1)), color: Pal.sun, back: .white.opacity(0.25)) }.padding(.top, 3).accessibilityElement(children: .combine)
             }
             Badge(topic).frame(width: 136).padding(.top, 14)
-        }.foregroundColor(.white).padding(.horizontal, 18).padding(.top, 8).padding(.bottom, 20).background(RoundedCorner(30).fill(.clear).background(topic.tiles).clipShape(RoundedCorner(30)))
+        }.foregroundColor(.white).padding(.horizontal, 18).padding(.top, 8).padding(.bottom, 20).background(topic.tiles.clipShape(RoundedCorner(30)))
     }
     private func row(_ l: Int) -> some View {
         let lv = Quiz.levels(topic)[l], open = app.meta.isOpen(topic, l), s = app.meta.stars(topic, l)
