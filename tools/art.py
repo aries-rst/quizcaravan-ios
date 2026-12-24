@@ -61,7 +61,7 @@ def hero(kind):
     d1, d2 = ("#5B3073", "#3F2162") if n else ("#F0A04B", "#E5893F")
     dc, dc2 = "#25B5A6", "#128478"
     g = "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in zip((0, .3, .55, .74, .85), s))
-    b = f'<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1">{g}</linearGradient><radialGradient id="u"><stop offset="0" stop-color="#FFF2C2" stop-opacity=".75"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient></defs><rect width="{W}" height="{H}" fill="url(#s)"/>' + stars(90 if n else 45, W, 190 if n else 110, 5)
+    b = f'<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1">{g}</linearGradient><radialGradient id="u"><stop offset="0" stop-color="#FFF2C2" stop-opacity=".75"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient></defs><rect width="{W}" height="{H}" fill="url(#s)"/>' + stars(90 if n else 26, W, 190 if n else 70, 5, 0 if n else 135)
     if n: b += '<circle cx="330" cy="92" r="70" fill="url(#u)" opacity=".5"/><path d="M340 62a32 32 0 1 0 22 50a27 27 0 1 1 -22 -50z" fill="#FFF0C4"/>'
     else: b += '<circle cx="215" cy="262" r="150" fill="url(#u)"/><circle cx="215" cy="262" r="62" fill="#FFEFB5"/>'
     b += f'<path d="M0 300L46 246L78 272L128 214L170 262L214 236L262 280L312 226L352 266L396 232L430 262V420H0Z" fill="{m1}" opacity=".75"/><path d="M128 214l-14 17 12-4 8 8 7-9 6 4z M312 226l-14 13 12-2 8 7 6-7 6 2z" fill="#FFF3E0" opacity=".75"/><path d="M0 322L60 284L110 312L176 274L236 316L300 286L364 314L430 282V420H0Z" fill="{m2}"/>'

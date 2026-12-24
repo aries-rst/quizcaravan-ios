@@ -40,7 +40,7 @@ struct GameView: View {
     private func picH(_ s: CGSize, _ left: CGFloat) -> CGFloat {
         let most = min(max(done ? s.height * 0.42 : s.height - left, 170), done ? 250 : 430)
         guard let a = ask.item.ar, a > 0 else { return most }
-        return min(most, max((s.width - 48) / a, 170))
+        return min(most, max((s.width - 48) / a, 140))
     }
     @ViewBuilder private func content(_ s: CGSize) -> some View {
         switch t {
@@ -51,13 +51,13 @@ struct GameView: View {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible())], spacing: 16) { ForEach(ask.options.indices, id: \.self) { flag($0, done ? min(fh, 84) : fh) } }.padding(.top, 8)
             Spacer(minLength: 0)
         case .capitals:
-            let ph = picH(s, 400)
+            let ph = picH(s, 415)
             box(ph) { Pic(topic: t, name: ask.item.img ?? "").padding(14) }
             Spacer(minLength: 0)
             VStack(alignment: .leading, spacing: 2) { Text(tr(ask.item.c)).font(.head(28, bold: true)).foregroundColor(Pal.sun); q(t.question, 19) }
             options
         case .sea:
-            let ph = picH(s, 410)
+            let ph = picH(s, 435)
             box(ph) { Pic(topic: t, name: ask.item.img ?? "", fill: true).background(Color(0x050B12)).blur(radius: done ? 0 : [16, 9, 4, 0][g.used]).animation(.easeOut(duration: 0.4), value: g.used) }
             if !done {
                 HStack(spacing: 8) {
@@ -89,8 +89,8 @@ struct GameView: View {
             Spacer(minLength: 0)
             options
         default:
-            let ph = picH(s, 360)
-            box(ph) { Pic(topic: t, name: ask.item.img ?? "", fill: t != .weapons).padding(t == .weapons ? 10 : 0) }
+            let ph = picH(s, 405)
+            box(ph) { Pic(topic: t, name: ask.item.img ?? "", whole: t == .dino || t == .weapons).padding(t == .weapons ? 10 : 0) }
             Spacer(minLength: 0)
             q(t.question); options
         }

@@ -35,7 +35,7 @@ for k, nm in enumerate(os.environ.get("LABELS", "").split("|")):
 sh("xcrun", "simctl", "terminate", u, b); time.sleep(6)
 for k in range(2):
     sh("xcrun", "simctl", "io", u, "screenshot", "--type=png", f"{out}/home{k}.png")
-    if k == 0: sh("xcrun", "simctl", "launch", u, "com.apple.Preferences"); time.sleep(3); sh("xcrun", "simctl", "terminate", u, "com.apple.Preferences"); time.sleep(3)
+    if k == 0: sh("xcrun", "simctl", "launch", u, "com.test.l0"); time.sleep(8); sh("xcrun", "simctl", "terminate", u, "com.test.l0"); time.sleep(4)
 # is the start reliable? twelve cold starts in a row
 log.append("starts " + " ".join(str(shot(n, False)) for n in ["flags_en", "sea_en_2", "map_ru"] * 1))
 open(f"{out}/times.txt", "w").write(r["name"] + "\n" + "\n".join(log)); print("\n".join(log))

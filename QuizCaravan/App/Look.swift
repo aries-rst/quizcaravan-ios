@@ -93,6 +93,11 @@ struct Art: View {
     static func get(_ n: String) -> UIImage { if let i = cache.object(forKey: n as NSString) { return i }; let i = img(n), r = i.preparingForDisplay() ?? i; cache.setObject(r, forKey: n as NSString); return r }
     var body: some View { Image(uiImage: Art.get(name)).resizable().interpolation(.high).aspectRatio(contentMode: .fit).accessibilityHidden(true) }
 }
+/// a painted scene across the whole screen: sky above, sand below
+struct Painted: View {
+    let art: String, top: Color, bottom: Color, end: Color, under: CGFloat
+    var body: some View { GeometryReader { g in VStack(spacing: 0) { top; Art(art).frame(width: g.size.width, height: g.size.width * 420 / 430); LinearGradient(colors: [bottom, end], startPoint: .top, endPoint: .bottom).frame(height: under) } } }
+}
 struct Badge: View { let t: Topic; init(_ t: Topic) { self.t = t }; var body: some View { Art("b_" + t.rawValue) } }
 /// tiles of Samarkand: a faint pattern over a gradient
 struct Tiles: View {

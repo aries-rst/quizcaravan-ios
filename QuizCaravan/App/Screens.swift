@@ -80,7 +80,7 @@ struct CityView: View {
                     head
                     LazyVStack(spacing: 13) { ForEach(Quiz.levels(topic).indices, id: \.self) { row($0) } }.padding(.horizontal, 18).padding(.top, 18).padding(.bottom, 24)
                 }
-            }.background(VStack(spacing: 0) { Color(topic.color); Pal.bg }.ignoresSafeArea())
+            }.overlay(alignment: .top) { Color.clear.frame(height: 0).frame(maxWidth: .infinity).background(Color(topic.color).ignoresSafeArea(edges: .top)) }
             AdBanner(app: app)
         }.background(Pal.bg.ignoresSafeArea())
     }
@@ -94,7 +94,7 @@ struct CityView: View {
                 HStack(spacing: 8) { Svg(Ico.star).fill(Pal.sun).frame(width: 16, height: 16); Text("\(got) / \(of)").font(.text(14, 600)); Bar(v: Double(got) / Double(max(of, 1)), color: Pal.sun, back: .white.opacity(0.25)) }.padding(.top, 3).accessibilityElement(children: .combine)
             }
             Badge(topic).frame(width: 136).padding(.top, 14)
-        }.foregroundColor(.white).padding(.horizontal, 18).padding(.top, 8).padding(.bottom, 20).background(topic.tiles.clipShape(RoundedCorner(30)))
+        }.foregroundColor(.white).padding(.horizontal, 18).padding(.top, 8).padding(.bottom, 20).background(topic.tiles.clipShape(RoundedCorner(30))).background(alignment: .top) { Color(topic.color).frame(height: 700).offset(y: -690) }
     }
     private func row(_ l: Int) -> some View {
         let lv = Quiz.levels(topic)[l], open = app.meta.isOpen(topic, l), s = app.meta.stars(topic, l)
@@ -150,7 +150,7 @@ struct ResultView: View {
                 Button { app.share(L("Мой результат в «Караване знаний»: \(g.title), \(g.right) из \(g.asks.count)", "My result in Quiz Caravan: \(g.title), \(g.right) of \(g.asks.count)", "«Bilim karvoni»dagi natijam: \(g.title), \(g.asks.count) tadan \(g.right) ta")) } label: { Text(L("Поделиться результатом", "Share the result", "Natijani ulashish")).font(.text(16, 600)).frame(maxWidth: .infinity, minHeight: 44) }
             }.padding(.horizontal, 20).padding(.top, 8)
             AdBanner(app: app)
-        }.foregroundColor(.white).background(VStack(spacing: 0) { Color(0x0E0B33); Art("night").aspectRatio(430 / 420, contentMode: .fit); Color(0x3F2162) }.ignoresSafeArea()).overlay(alignment: .topTrailing) { Speaker(app: app).padding(.trailing, 18).padding(.top, 8) }.onAppear { shown = true }
+        }.foregroundColor(.white).background(Painted(art: "night", top: Color(0x0E0B33), bottom: Color(0x3F2162), end: Color(0x2A1450), under: 270).ignoresSafeArea()).overlay(alignment: .topTrailing) { Speaker(app: app).padding(.trailing, 18).padding(.top, 8) }.onAppear { shown = true }
     }
     private func go(_ f: @escaping () -> Void) { app.audio.play("menu_click"); app.afterRound(f) }
     private var sep: some View { Rectangle().fill(Pal.soft).frame(height: 1).padding(.horizontal, 16) }
