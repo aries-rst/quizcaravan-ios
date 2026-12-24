@@ -13,9 +13,8 @@ enum AdManager {
     static let BANNER = "ca-app-pub-3940256099942544/2435281174"
     private static let INTERSTITIAL = "ca-app-pub-3940256099942544/4411468910", REWARDED = "ca-app-pub-3940256099942544/1712485313"
     #else
-    // the app's own AdMob units go here before the release
-    static let BANNER = "ca-app-pub-3940256099942544/2435281174"
-    private static let INTERSTITIAL = "ca-app-pub-3940256099942544/4411468910", REWARDED = "ca-app-pub-3940256099942544/1712485313"
+    static let BANNER = "ca-app-pub-9638598348702189/4235175629"
+    private static let INTERSTITIAL = "ca-app-pub-9638598348702189/1340905620", REWARDED = "ca-app-pub-9638598348702189/7791277251"
     #endif
     private(set) static var started = false
     private static weak var app: App?
