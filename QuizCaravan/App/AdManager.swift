@@ -29,7 +29,7 @@ enum AdManager {
     /// consent (UMP, required for EEA/UK/CH), then Apple's tracking question, then the SDK
     static func start(_ app: App) {
         if !ADS_ENABLED || premium || asked || Shots.active { return }
-        asked = true; self.app = app
+        asked = true; self.app = app; delegate.sound = { [weak app] on in app?.audio.during(ad: !on) }
         Task { @MainActor in
             do { try await ConsentInformation.shared.requestConsentInfoUpdate(with: RequestParameters()); if let vc = topVC() { try await ConsentForm.loadAndPresentIfRequired(from: vc) } } catch {}
             if ATTrackingManager.trackingAuthorizationStatus == .notDetermined { _ = await ATTrackingManager.requestTrackingAuthorization() }
@@ -67,9 +67,10 @@ enum AdManager {
     static func showPrivacy() { if let vc = topVC() { Task { @MainActor in try? await ConsentForm.presentPrivacyOptionsForm(from: vc) } } }
 }
 private final class FullScreen: NSObject, FullScreenContentDelegate {
-    var closed: (Bool) -> Void = { _ in }
-    func adDidDismissFullScreenContent(_ ad: FullScreenPresentingAd) { closed(false) }
-    func ad(_ ad: FullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: Error) { closed(true) }
+    var closed: (Bool) -> Void = { _ in }, sound: (Bool) -> Void = { _ in }
+    func adWillPresentFullScreenContent(_ ad: FullScreenPresentingAd) { sound(false) }
+    func adDidDismissFullScreenContent(_ ad: FullScreenPresentingAd) { sound(true); closed(false) }
+    func ad(_ ad: FullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: Error) { sound(true); closed(true) }
 }
 /// Banner for menu-type screens only (never during a round). Shows nothing while ads are off.
 /// The place is kept while the ad loads (so that buttons do not jump under a finger) and is given back when there is no ad.

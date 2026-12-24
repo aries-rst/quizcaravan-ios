@@ -19,3 +19,14 @@ settings_ru
 dogs_uz_2_b
 credits_en
 city_uz
+lang_ru
+result_ru
+finds_ru
+city_ru
+weapons_ru_1
+authors_ru_1
+authors_ru_1_a
+movies_ru_1_a
+truelie_ru_2_a
+flags_ru_1_b
+cats_ru_2

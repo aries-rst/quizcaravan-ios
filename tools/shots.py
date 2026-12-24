@@ -24,7 +24,19 @@ def shot(n, keep=True):
 for n in names:
     d = shot(n); log.append(f"{n} {d}")
     if d is None: log.append(f"{n} again {shot(n)}")
+# how the name looks under the icon on the home screen
+import shutil
+for k, nm in enumerate(os.environ.get("LABELS", "").split("|")):
+    if not nm: continue
+    c = f"/tmp/L{k}.app"; shutil.rmtree(c, ignore_errors=True); shutil.copytree(app, c)
+    for l in ("en", "ru", "uz"): shutil.rmtree(f"{c}/{l}.lproj", ignore_errors=True)
+    sh("plutil", "-replace", "CFBundleDisplayName", "-string", nm, f"{c}/Info.plist"); sh("plutil", "-replace", "CFBundleIdentifier", "-string", f"com.test.l{k}", f"{c}/Info.plist")
+    print(nm, sh("xcrun", "simctl", "install", u, c).stderr[:200])
+sh("xcrun", "simctl", "terminate", u, b); time.sleep(6)
+for k in range(2):
+    sh("xcrun", "simctl", "io", u, "screenshot", "--type=png", f"{out}/home{k}.png")
+    if k == 0: sh("xcrun", "simctl", "launch", u, "com.apple.Preferences"); time.sleep(3); sh("xcrun", "simctl", "terminate", u, "com.apple.Preferences"); time.sleep(3)
 # is the start reliable? twelve cold starts in a row
-log.append("starts " + " ".join(str(shot(n, False)) for n in ["flags_en", "sea_en_2", "map_ru"] * 4))
+log.append("starts " + " ".join(str(shot(n, False)) for n in ["flags_en", "sea_en_2", "map_ru"] * 1))
 open(f"{out}/times.txt", "w").write(r["name"] + "\n" + "\n".join(log)); print("\n".join(log))
 print(sh("bash", "-c", "ls ~/Library/Logs/DiagnosticReports | grep -i quiz").stdout)

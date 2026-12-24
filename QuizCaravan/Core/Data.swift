@@ -48,9 +48,17 @@ enum Topic: String, CaseIterable, Identifiable {
     }
     var color: UInt32 {
         switch self {
-        case .flags: return 0xC8372D; case .capitals: return 0x0B7A70; case .truelie: return 0x5B3A8C; case .sea: return 0x14598C
-        case .animals: return 0x2F6B2C; case .dino: return 0x7A4A12; case .dogs: return 0x8A3B12; case .cats: return 0xA12C5C
-        case .authors: return 0x4A4F1E; case .weapons: return 0x47525C; case .movies: return 0x0F2A38
+        case .flags: return 0xC2352B; case .capitals: return 0x0B7A70; case .truelie: return 0x6A3FC0; case .sea: return 0x14629F
+        case .animals: return 0x2F7A2A; case .dino: return 0x96600F; case .dogs: return 0xB04E18; case .cats: return 0xB82E68
+        case .authors: return 0x7F5230; case .weapons: return 0x4A5D80; case .movies: return 0x3A42B0
+        }
+    }
+    /// the lower, darker end of the city's gradient
+    var deep: UInt32 {
+        switch self {
+        case .flags: return 0x6B1626; case .capitals: return 0x063C48; case .truelie: return 0x2C1466; case .sea: return 0x071F45
+        case .animals: return 0x123D22; case .dino: return 0x4A2A10; case .dogs: return 0x5C2016; case .cats: return 0x5E1545
+        case .authors: return 0x3D2119; case .weapons: return 0x1D2740; case .movies: return 0x161A55
         }
     }
     var icon: String {

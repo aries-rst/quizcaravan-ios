@@ -2,8 +2,8 @@ import SwiftUI
 
 extension Color { init(_ h: UInt32) { self.init(red: Double(h >> 16 & 255) / 255, green: Double(h >> 8 & 255) / 255, blue: Double(h & 255) / 255) } }
 enum Pal {
-    static let ink = Color(0x0F2A38), bg = Color(0xEAF3F2), red = Color(0xC8372D), teal = Color(0x2BB3A3), soft = Color(0xD2E2E0), grey = Color(0x3E5561), line = Color(0xC4D8D5)
-    static let ok = Color(0x0B7A56), okBg = Color(0xBFE8D6), bad = Color(0xB3261E), badBg = Color(0xF9D3CB), cream = Color(0xFFF6E6), head2 = Color(0x1D4354), headInk = Color(0xB9D3D6), gold = Color(0xE0A21B)
+    static let ink = Color(0x2A1747), bg = Color(0xFFF6E8), red = Color(0xC8372D), teal = Color(0x2BB3A3), soft = Color(0xF0E1CA), grey = Color(0x66557A), line = Color(0xE3D2B8)
+    static let ok = Color(0x0B7A56), okBg = Color(0xC9F0DC), bad = Color(0xB3261E), badBg = Color(0xFFD9D0), cream = Color(0xFFF6E6), head2 = Color(0x47296B), headInk = Color(0xE4D3F2), gold = Color(0xF0A41E), sun = Color(0xFFC24D)
 }
 extension Font {
     static func head(_ s: CGFloat, bold: Bool = false) -> Font { .custom(bold ? "Rubik-Bold" : "Rubik-SemiBold", fixedSize: s) }
@@ -84,11 +84,32 @@ struct Pic: View {
     }
 }
 
-struct Press: ButtonStyle { func makeBody(configuration c: Configuration) -> some View { c.label.opacity(c.isPressed ? 0.75 : 1).scaleEffect(c.isPressed ? 0.98 : 1) } }
+/// the game's own drawings
+struct Art: View {
+    let name: String; init(_ n: String) { name = n }
+    static func img(_ n: String) -> UIImage { UIImage(contentsOfFile: Files.dir.appendingPathComponent("art/\(n).webp").path) ?? UIImage() }
+    private static let cache = NSCache<NSString, UIImage>()
+    static func get(_ n: String) -> UIImage { if let i = cache.object(forKey: n as NSString) { return i }; let i = img(n), r = i.preparingForDisplay() ?? i; cache.setObject(r, forKey: n as NSString); return r }
+    var body: some View { Image(uiImage: Art.get(name)).resizable().interpolation(.high).aspectRatio(contentMode: .fit).accessibilityHidden(true) }
+}
+struct Badge: View { let t: Topic; init(_ t: Topic) { self.t = t }; var body: some View { Art("b_" + t.rawValue) } }
+/// tiles of Samarkand: a faint pattern over a gradient
+struct Tiles: View {
+    var top: Color, bottom: Color, seen = 0.07
+    private static let tile: UIImage = { let i = Art.img("girih"); return i.cgImage.map { UIImage(cgImage: $0, scale: 3, orientation: .up) } ?? i }()
+    var body: some View { ZStack { LinearGradient(colors: [top, bottom], startPoint: .top, endPoint: .bottom); Image(uiImage: Tiles.tile).resizable(resizingMode: .tile).opacity(seen) }.accessibilityHidden(true) }
+}
+extension Topic { var tiles: Tiles { Tiles(top: Color(color), bottom: Color(deep)) } }
+/// a plate with a visible lower edge
+struct Slab: View {
+    let bg: Color; var r: CGFloat = 18, edge = 0.2
+    var body: some View { ZStack { RoundedRectangle(cornerRadius: r).fill(bg).overlay(RoundedRectangle(cornerRadius: r).fill(Color(0x2A0F2E).opacity(edge))).offset(y: 4); RoundedRectangle(cornerRadius: r).fill(bg) } }
+}
+struct Press: ButtonStyle { func makeBody(configuration c: Configuration) -> some View { c.label.offset(y: c.isPressed ? 3 : 0).brightness(c.isPressed ? -0.04 : 0) } }
 struct Big: View {
     let text: String; var bg = Pal.red; var ink = Color.white; let tap: () -> Void
     init(_ text: String, _ bg: Color = Pal.red, _ ink: Color = .white, _ tap: @escaping () -> Void) { self.text = text; self.bg = bg; self.ink = ink; self.tap = tap }
-    var body: some View { Button(action: tap) { Text(text).font(.head(18)).foregroundColor(ink).lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 54).background(RoundedRectangle(cornerRadius: 18).fill(bg)).contentShape(Rectangle()) }.buttonStyle(Press()) }
+    var body: some View { Button(action: tap) { Text(text).font(.head(18)).foregroundColor(ink).lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 54).background(Slab(bg: bg)).padding(.bottom, 4).contentShape(Rectangle()) }.buttonStyle(Press()) }
 }
 struct Round: View {
     let icon: String, label: String; var bg = Color.white; var ink = Pal.ink; let tap: () -> Void

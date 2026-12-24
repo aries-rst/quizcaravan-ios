@@ -1,7 +1,10 @@
 import SwiftUI
 import UIKit
 
-enum Page: Equatable { case lang, map, city(Topic), game, result, finds(Topic?), settings, credits }
+enum Page: Equatable { case lang, map, city(Topic), game, result, finds(Topic?), settings, credits
+    /// screens with a dark top: the status bar is white there
+    var dark: Bool { switch self { case .lang, .map, .city, .game, .result: return true; default: return false } }
+}
 
 final class App: ObservableObject {
     let audio = Audio(), meta = Meta()
@@ -36,8 +39,8 @@ struct QuizCaravanApp: SwiftUI.App {
     @StateObject private var app = App()
     @Environment(\.scenePhase) private var phase
     var body: some Scene {
-        WindowGroup { Root(app: app).onAppear { app.premium.start(); Shots.run(app) } }
-            .onChange(of: phase) { p in if p == .active && app.page != .lang { AdManager.start(app) } }
+        WindowGroup { Root(app: app).onAppear { app.premium.start(); app.audio.awake(true); Shots.run(app) } }
+            .onChange(of: phase) { p in app.audio.awake(p == .active); if p == .active && app.page != .lang { AdManager.start(app) } }
     }
 }
 
@@ -57,25 +60,19 @@ struct Root: View {
             case .credits: CreditsView(app: app)
             }
             if let t = app.toastText { Text(t).font(.text(15, 600)).foregroundColor(.white).multilineTextAlignment(.center).padding(.horizontal, 18).padding(.vertical, 12).background(RoundedRectangle(cornerRadius: 16).fill(Pal.ink)).padding(.horizontal, 30).frame(maxHeight: .infinity, alignment: .bottom).padding(.bottom, 90).allowsHitTesting(false) }
-        }.foregroundColor(Pal.ink).preferredColorScheme(app.page == .map ? .dark : app.page == .game ? nil : .light)
+        }.foregroundColor(Pal.ink).preferredColorScheme(app.page.dark ? .dark : .light)
     }
 }
 struct LangView: View {
     @ObservedObject var app: App
     var body: some View {
-        VStack(spacing: 14) {
-            Camel().frame(width: 150, height: 120)
-            Text("Karvon · Караван · Caravan").font(.head(20)).padding(.bottom, 10)
-            ForEach(Lang.all, id: \.0) { l in Big(l.1, Pal.ink) { app.setLang(l.0) } }
-        }.padding(.horizontal, 48).frame(maxWidth: .infinity, maxHeight: .infinity)
+        VStack(spacing: 12) {
+            Spacer()
+            Text("Karvon · Караван · Caravan").font(.head(22, bold: true)).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.7).padding(.bottom, 6)
+            ForEach(Lang.all, id: \.0) { l in Big(l.1, Pal.cream, Pal.ink) { app.setLang(l.0) } }
+        }.padding(.horizontal, 40).padding(.bottom, 40).frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(VStack(spacing: 0) { Color(0x2B1656); Art("hero").aspectRatio(430 / 420, contentMode: .fit); LinearGradient(colors: [Color(0xE5893F), Color(0x9E3F55)], startPoint: .top, endPoint: .bottom).frame(maxHeight: .infinity) }.ignoresSafeArea())
     }
 }
 /// the camel of the caravan
-struct Camel: View {
-    var body: some View {
-        ZStack {
-            Svg("M4 34C6 22 12 20 16 20C18 8 26 8 28 18C31 8 39 8 41 20C47 20 50 16 51 6C52 1 60 1 63 5L62 9L57 10C58 22 55 30 46 33L45 52H41L40 35L18 35L14 52H10L11 35L7 40Z", 67, 54).fill(Pal.ink)
-            Svg("M17 19h24v7h-24z", 67, 54).fill(Pal.red)
-        }.aspectRatio(67 / 54, contentMode: .fit).accessibilityHidden(true)
-    }
-}
+struct Camel: View { var body: some View { Art("camel") } }
