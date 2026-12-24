@@ -68,9 +68,9 @@ struct LangView: View {
     var body: some View {
         VStack(spacing: 12) {
             Spacer()
-            Text("Karvon · Караван · Caravan").font(.head(22, bold: true)).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.7).padding(.bottom, 6)
             ForEach(Lang.all, id: \.0) { l in Big(l.1, Pal.cream, Pal.ink) { app.setLang(l.0) } }
         }.padding(.horizontal, 40).padding(.bottom, 40).frame(maxWidth: .infinity, maxHeight: .infinity)
+            .overlay(alignment: .top) { VStack(spacing: 6) { Text("Bilim karvoni"); Text("Караван знаний"); Text("Quiz Caravan") }.font(.head(31, bold: true)).foregroundColor(.white).padding(.top, 76).accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader) }
             .background(Painted(art: "hero", top: Color(0x2B1656), bottom: Color(0xE5893F), end: Color(0x9E3F55), under: 310).ignoresSafeArea())
             .overlay(alignment: .topTrailing) { Speaker(app: app).padding(.trailing, 18).padding(.top, 8) }
     }
