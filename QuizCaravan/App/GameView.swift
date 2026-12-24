@@ -38,7 +38,7 @@ struct GameView: View {
 
     /// the picture takes the place that the answers leave, but keeps its proportions; after the answer it gives the place to the fact
     private func picH(_ s: CGSize, _ left: CGFloat) -> CGFloat {
-        let most = min(max(done ? s.height * 0.42 : s.height - left - 4 * tall(s), 170), done ? 250 : 430)
+        let most = min(max(done ? s.height * 0.42 : s.height - left - 4 * tall(s) + (s.height < 520 ? 105 : 0), 150), done ? 250 : 430)
         guard let a = ask.item.ar, a > 0 else { return most }
         return min(most, max((s.width - 48) / a, 140))
     }
@@ -109,18 +109,25 @@ struct GameView: View {
     /// bigger buttons on tall phones
     private func tall(_ s: CGSize) -> CGFloat { s.height > 640 ? 10 : 0 }
     private func options(_ s: CGSize) -> some View {
-        VStack(spacing: 9) {
-            ForEach(ask.options.indices, id: \.self) { k in
+        Group {
+            if !done && s.height < 520 {
+                // a small phone: two answers in a row, so that all four are seen at once
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 9, alignment: .top), GridItem(.flexible(), alignment: .top)], spacing: 8) { ForEach(ask.options.indices, id: \.self) { option($0, 60, small: true) } }
+            } else {
                 // after the answer only the right one and the chosen one stay: the fact needs the place
-                if !done || k == ask.right || k == g.picked {
-                    let c = look(k), off = g.hidden.contains(k) && !done
-                    Button { g.answer(k) } label: {
-                        HStack(spacing: 12) { if !done { Text(["A", "B", "C", "D"][k % 4]).font(.head(15, bold: true)).foregroundColor(.white).frame(width: 30, height: 30).background(Circle().fill(Color(off ? t.deep : t.color))).accessibilityHidden(true) }; Text(off ? "—" : ask.options[k].text).font(.text(17, 600)).multilineTextAlignment(.leading).foregroundColor(off ? .white : Pal.ink).fixedSize(horizontal: false, vertical: true); Spacer(minLength: 0); if done { Icon(k == ask.right ? Ico.ok : Ico.no, 20, c.1, 3) } }
-                            .padding(.horizontal, 12).padding(.vertical, 8).frame(minHeight: 52 + tall(s)).background(Slab(bg: c.0, r: 18, edge: off ? 0 : 0.25)).overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(c.1, lineWidth: 2)).padding(.bottom, 4)
-                    }.buttonStyle(Press()).disabled(done || off)
-                }
+                VStack(spacing: 9) { ForEach(ask.options.indices.filter { !done || $0 == ask.right || $0 == g.picked }, id: \.self) { option($0, 52 + tall(s)) } }
             }
         }
+    }
+    private func option(_ k: Int, _ h: CGFloat, small: Bool = false) -> some View {
+        let c = look(k), off = g.hidden.contains(k) && !done
+        return Button { g.answer(k) } label: {
+            HStack(spacing: 12) {
+                if !done && !small { Text(["A", "B", "C", "D"][k % 4]).font(.head(15, bold: true)).foregroundColor(.white).frame(width: 30, height: 30).background(Circle().fill(Color(off ? t.deep : t.color))).accessibilityHidden(true) }
+                Text(off ? "—" : ask.options[k].text).font(.text(small ? 15 : 17, 600)).multilineTextAlignment(.leading).lineLimit(small ? 3 : nil).minimumScaleFactor(small ? 0.75 : 1).foregroundColor(off ? .white : Pal.ink).fixedSize(horizontal: false, vertical: !small)
+                Spacer(minLength: 0); if done { Icon(k == ask.right ? Ico.ok : Ico.no, 20, c.1, 3) }
+            }.padding(.horizontal, 12).padding(.vertical, small ? 4 : 8).frame(minHeight: h, maxHeight: small ? h : nil).background(Slab(bg: c.0, r: 18, edge: off ? 0 : 0.25)).overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(c.1, lineWidth: 2)).padding(.bottom, 4)
+        }.buttonStyle(Press()).disabled(done || off)
     }
     private func flag(_ k: Int, _ h: CGFloat) -> some View {
         let c = look(k), off = g.hidden.contains(k) && !done
