@@ -38,7 +38,7 @@ struct GameView: View {
 
     /// the picture takes the place that the answers leave, but keeps its proportions; after the answer it gives the place to the fact
     private func picH(_ s: CGSize, _ left: CGFloat) -> CGFloat {
-        let most = min(max(done ? s.height * 0.42 : s.height - left - 4 * tall(s) + (s.height < 520 ? 105 : 0), 150), done ? 250 : 430)
+        let most = min(max(done ? s.height * 0.42 : s.height - left - 4 * tall(s) + (s.height < 570 ? 105 : 0), 150), done ? 250 : 430)
         guard let a = ask.item.ar, a > 0 else { return most }
         return min(most, max((s.width - 48) / a, 140))
     }
@@ -110,7 +110,7 @@ struct GameView: View {
     private func tall(_ s: CGSize) -> CGFloat { s.height > 640 ? 10 : 0 }
     private func options(_ s: CGSize) -> some View {
         Group {
-            if !done && s.height < 520 {
+            if !done && s.height < 570 {
                 // a small phone: two answers in a row, so that all four are seen at once
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 9, alignment: .top), GridItem(.flexible(), alignment: .top)], spacing: 8) { ForEach(ask.options.indices, id: \.self) { option($0, 60, small: true) } }
             } else {
