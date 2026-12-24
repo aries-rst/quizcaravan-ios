@@ -36,7 +36,7 @@ struct QuizCaravanApp: SwiftUI.App {
     @StateObject private var app = App()
     @Environment(\.scenePhase) private var phase
     var body: some Scene {
-        WindowGroup { Root(app: app).preferredColorScheme(.light).onAppear { app.premium.start(); Shots.run(app) } }
+        WindowGroup { Root(app: app).onAppear { app.premium.start(); Shots.run(app) } }
             .onChange(of: phase) { p in if p == .active && app.page != .lang { AdManager.start(app) } }
     }
 }
@@ -57,7 +57,7 @@ struct Root: View {
             case .credits: CreditsView(app: app)
             }
             if let t = app.toastText { Text(t).font(.text(15, 600)).foregroundColor(.white).multilineTextAlignment(.center).padding(.horizontal, 18).padding(.vertical, 12).background(RoundedRectangle(cornerRadius: 16).fill(Pal.ink)).padding(.horizontal, 30).frame(maxHeight: .infinity, alignment: .bottom).padding(.bottom, 90).allowsHitTesting(false) }
-        }.foregroundColor(Pal.ink)
+        }.foregroundColor(Pal.ink).preferredColorScheme(app.page == .map ? .dark : app.page == .game ? nil : .light)
     }
 }
 struct LangView: View {

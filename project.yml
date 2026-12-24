@@ -48,7 +48,6 @@ targets:
           - UIInterfaceOrientationPortrait
         UIRequiresFullScreen: true
         UIViewControllerBasedStatusBarAppearance: true
-        UIUserInterfaceStyle: Light
         ITSAppUsesNonExemptEncryption: false
         LSApplicationCategoryType: public.app-category.trivia-games
         NSUserTrackingUsageDescription: "This identifier is used to show you more relevant ads."

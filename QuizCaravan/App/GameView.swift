@@ -20,7 +20,7 @@ struct GameView: View {
                 }.id(g.i)
                 foot.padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 10)
             }
-        }.background((t == .sea ? Color(0x0A2A3D) : t == .truelie ? Color(0x5B3A8C) : Pal.bg).ignoresSafeArea())
+        }.background((t == .sea ? Color(0x0A2A3D) : t == .truelie ? Color(0x5B3A8C) : Pal.bg).ignoresSafeArea()).preferredColorScheme(dark ? .dark : .light)
         .confirmationDialog(L("Выйти? Этот заход не засчитается.", "Leave? This round will not count.", "Chiqasizmi? Bu urinish hisobga olinmaydi."), isPresented: $leave, titleVisibility: .visible) {
             Button(L("Выйти", "Leave", "Chiqish"), role: .destructive) { if case .level(let t, _) = g.mode { app.show(.city(t)) } else { app.show(.map) } }
             Button(L("Продолжить", "Continue", "Davom etish"), role: .cancel) {}

@@ -19,7 +19,7 @@ enum Shots {
             for (i, t) in Topic.allCases.enumerated() { for l in 0..<max(1, 6 - i / 2) { d.stars["\(t.rawValue):\(l)"] = [3, 2, 3, 3, 1, 2][(l + i) % 6]; for k in Quiz.levels(t)[l].items where r.next() % 4 > 0 { d.found.insert(k.id) } } }
         }
         app.show(.map)
-        func q(_ t: Topic, _ l: Int, _ n: Int, _ then: (Game) -> Void = { _ in }) { app.play(.level(t, l)); if let g = app.game { g.jump(n); then(g) } }
+        func q(_ t: Topic, _ l: Int, _ n: Int, _ then: (Game) -> Void = { _ in }) { app.play(.level(t, l)); if let g = app.game { g.jump(g.asks.indices.first { $0 >= n && g.asks[$0].item.img != nil } ?? n); then(g) } }
         let last = x.last == "a"
         func end(_ g: Game) { if last { g.answer(g.ask.topic == .truelie ? (g.ask.item.v == true ? 1 : 0) : g.ask.right) } }
         if let t = Topic(rawValue: x[0]) { q(t, x.count > 2 ? (Int(x[2]) ?? 0) : 0, 2) { g in if t == .sea || t == .movies { g.more() }; if x.contains("b") { g.answer((g.ask.right + 1) % 4) } else { end(g) } }; return }
