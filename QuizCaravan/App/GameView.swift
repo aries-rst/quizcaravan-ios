@@ -19,10 +19,10 @@ struct GameView: View {
                 }
                 foot.padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 8)
         }.background(t.tiles.ignoresSafeArea())
-        .confirmationDialog(L("Выйти? Этот заход не засчитается.", "Leave? This round will not count.", "Chiqasizmi? Bu urinish hisobga olinmaydi."), isPresented: $leave, titleVisibility: .visible) {
+        .alert(L("Выйти?", "Leave?", "Chiqasizmi?"), isPresented: $leave) {
             Button(L("Выйти", "Leave", "Chiqish"), role: .destructive) { if case .level(let t, _) = g.mode { app.show(.city(t)) } else { app.show(.map) } }
             Button(L("Продолжить", "Continue", "Davom etish"), role: .cancel) {}
-        }
+        } message: { Text(L("Этот заход не засчитается.", "This round will not count.", "Bu urinish hisobga olinmaydi.")) }
     }
     private var top: some View {
         HStack(spacing: 12) {
@@ -38,7 +38,7 @@ struct GameView: View {
 
     /// the picture takes the place that the answers leave, but keeps its proportions; after the answer it gives the place to the fact
     private func picH(_ s: CGSize, _ left: CGFloat) -> CGFloat {
-        let most = min(max(done ? s.height * 0.42 : s.height - left, 170), done ? 250 : 430)
+        let most = min(max(done ? s.height * 0.42 : s.height - left - 4 * tall(s), 170), done ? 250 : 430)
         guard let a = ask.item.ar, a > 0 else { return most }
         return min(most, max((s.width - 48) / a, 140))
     }
@@ -55,7 +55,7 @@ struct GameView: View {
             box(ph) { Pic(topic: t, name: ask.item.img ?? "").padding(14) }
             Spacer(minLength: 0)
             VStack(alignment: .leading, spacing: 2) { Text(tr(ask.item.c)).font(.head(28, bold: true)).foregroundColor(Pal.sun); q(t.question, 19) }
-            options
+            options(s)
         case .sea:
             let ph = picH(s, 435)
             box(ph) { Pic(topic: t, name: ask.item.img ?? "", fill: true).background(Color(0x050B12)).blur(radius: done ? 0 : [16, 9, 4, 0][g.used]).animation(.easeOut(duration: 0.4), value: g.used) }
@@ -68,7 +68,7 @@ struct GameView: View {
                 }.frame(minHeight: 48).accessibilityElement(children: .contain)
             }
             Spacer(minLength: 0)
-            q(t.question); options
+            q(t.question); options(s)
         case .truelie:
             let ph = picH(s, 250)
             Spacer(minLength: 0)
@@ -81,18 +81,18 @@ struct GameView: View {
             let ph = min(max(s.height - 420, 150), done ? 190 : 240)
             if let p = ask.item.img, done { HStack(spacing: 14) { Pic(topic: t, name: p).frame(width: ph * 0.8, height: ph).clipShape(RoundedRectangle(cornerRadius: 18)).overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Pal.cream, lineWidth: 5)); Books().frame(maxWidth: .infinity).frame(height: ph) }; credit } else { Books().frame(maxWidth: .infinity).frame(height: ph).padding(.top, 14).background(RoundedRectangle(cornerRadius: 24).fill(.black.opacity(0.22))).overlay(alignment: .bottom) { Rectangle().fill(Color(0xD9A441)).frame(height: 7) }.clipShape(RoundedRectangle(cornerRadius: 24)) }
             Spacer(minLength: 0)
-            q(tr(ask.item.q)); options
+            q(tr(ask.item.q)); options(s)
         case .movies:
             q(t.question)
             ForEach(0..<3, id: \.self) { role($0) }
             if !done && g.used < 2 { Button { g.more() } label: { Text(L("Открыть ещё одну роль", "Open one more role", "Yana bitta rolni ochish")).font(.text(16, 600)).foregroundColor(.white).frame(maxWidth: .infinity, minHeight: 46).background(RoundedRectangle(cornerRadius: 16).strokeBorder(.white.opacity(0.7), lineWidth: 2)) }.buttonStyle(Press()) }
             Spacer(minLength: 0)
-            options
+            options(s)
         default:
             let ph = picH(s, 405)
-            box(ph) { Pic(topic: t, name: ask.item.img ?? "", whole: t == .dino || t == .weapons).padding(t == .weapons ? 10 : 0) }
+            box(ph) { Pic(topic: t, name: ask.item.img ?? "", whole: t == .dino || t == .weapons) }
             Spacer(minLength: 0)
-            q(t.question); options
+            q(t.question); options(s)
         }
     }
     /// a picture in a cream frame
@@ -106,7 +106,9 @@ struct GameView: View {
         if done { return k == ask.right ? (Pal.okBg, Pal.ok) : k == g.picked ? (Pal.badBg, Pal.bad) : (.white, Pal.line) }
         return g.hidden.contains(k) ? (Color(t.color), Color(t.color)) : (.white, .white)
     }
-    private var options: some View {
+    /// bigger buttons on tall phones
+    private func tall(_ s: CGSize) -> CGFloat { s.height > 640 ? 10 : 0 }
+    private func options(_ s: CGSize) -> some View {
         VStack(spacing: 9) {
             ForEach(ask.options.indices, id: \.self) { k in
                 // after the answer only the right one and the chosen one stay: the fact needs the place
@@ -114,7 +116,7 @@ struct GameView: View {
                     let c = look(k), off = g.hidden.contains(k) && !done
                     Button { g.answer(k) } label: {
                         HStack(spacing: 12) { if !done { Text(["A", "B", "C", "D"][k % 4]).font(.head(15, bold: true)).foregroundColor(.white).frame(width: 30, height: 30).background(Circle().fill(Color(off ? t.deep : t.color))).accessibilityHidden(true) }; Text(off ? "—" : ask.options[k].text).font(.text(17, 600)).multilineTextAlignment(.leading).foregroundColor(off ? .white : Pal.ink).fixedSize(horizontal: false, vertical: true); Spacer(minLength: 0); if done { Icon(k == ask.right ? Ico.ok : Ico.no, 20, c.1, 3) } }
-                            .padding(.horizontal, 12).padding(.vertical, 8).frame(minHeight: 52).background(Slab(bg: c.0, r: 18, edge: off ? 0 : 0.25)).overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(c.1, lineWidth: 2)).padding(.bottom, 4)
+                            .padding(.horizontal, 12).padding(.vertical, 8).frame(minHeight: 52 + tall(s)).background(Slab(bg: c.0, r: 18, edge: off ? 0 : 0.25)).overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(c.1, lineWidth: 2)).padding(.bottom, 4)
                     }.buttonStyle(Press()).disabled(done || off)
                 }
             }

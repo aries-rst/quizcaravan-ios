@@ -24,6 +24,8 @@ struct MapView: View {
                         }.frame(width: w, height: roadH * k)
                     }
                 }
+                // keeps the clock readable while the map scrolls under it
+                LinearGradient(colors: [Color(0x2B1656), Color(0x2B1656).opacity(0.85), Color(0x2B1656).opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: safe + 12).allowsHitTesting(false)
             }.ignoresSafeArea()
         }.onAppear { AdManager.start(app) }
     }

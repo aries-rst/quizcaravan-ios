@@ -3,8 +3,8 @@ import AVFoundation
 /// Short sounds and quiet music; each has its own volume, zero is silence
 final class Audio: NSObject, AVAudioPlayerDelegate {
     /// 0...1, what the sliders show
-    private(set) var sound = UserDefaults.standard.object(forKey: "vol_sound") as? Double ?? 0.8
-    private(set) var music = UserDefaults.standard.object(forKey: "vol_music") as? Double ?? 0.5
+    private(set) var sound = UserDefaults.standard.object(forKey: "vol_sound") as? Double ?? 0.6
+    private(set) var music = UserDefaults.standard.object(forKey: "vol_music") as? Double ?? 0.2
     private var pool = [String: AVAudioPlayer]()
     private let queue = DispatchQueue(label: "sfx", qos: .userInitiated)
     private let tracks: [URL] = ((try? FileManager.default.contentsOfDirectory(at: Files.dir.appendingPathComponent("music"), includingPropertiesForKeys: nil)) ?? []).filter { $0.pathExtension == "m4a" }.sorted { $0.lastPathComponent < $1.lastPathComponent }

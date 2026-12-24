@@ -95,7 +95,7 @@ def road():
     for i in range(1, N): a, e = at(i - 1), at(i); P += f"C{a[0]} {a[1]+STEP*.8:.0f} {e[0]} {e[1]-STEP*.8:.0f} {e[0]} {e[1]}"
     b += f'<path d="{P}" fill="none" stroke="#4A1D33" stroke-opacity=".28" stroke-width="25" stroke-linecap="round" transform="translate(0 4)"/><path d="{P}" fill="none" stroke="#FFE0A3" stroke-width="20" stroke-linecap="round"/><path d="{P}" fill="none" stroke="#C98A4A" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 13"/>'
     side = lambda i, d=0: (W * (.80 if i % 2 == 0 else .20), TOP + i * STEP + d)
-    x, y = side(0, 6); b += camel(x - 6, y + 14, .8)
+    x, y = side(0, 6); b += camel(x - 6, y + 14, .8, "#8F4A22", "#5E2B16")
     x, y = side(1, 10); b += f'<ellipse cx="{x}" cy="{y+6}" rx="52" ry="13" fill="#2AA7B8"/><ellipse cx="{x-6}" cy="{y+4}" rx="36" ry="6" fill="#7FE0E6" opacity=".7"/>' + palm(x - 34, y + 2, 1) + palm(x + 28, y - 2, .8)
     x, y = side(2, 14); b += yurt(x, y, 1.05)
     x, y = side(3, 14); b += minaret(x - 26, y, 11, 66, "#F0C68B", "#1DA091") + dome(x + 8, y, 44, 26, "#25B5A6", "#128478", "#F0C68B")
