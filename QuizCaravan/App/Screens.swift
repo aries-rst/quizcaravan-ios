@@ -183,7 +183,7 @@ struct ShelfView: View {
     static func title(_ i: Item, _ t: Topic) -> String { t == .movies ? tr(i.n) : t == .capitals ? "\(tr(i.n)), \(tr(i.c))" : i.q != nil ? tr(i.q) : tr(i.n) }
     @ViewBuilder private func cell(_ i: Item) -> some View {
         if app.meta.d.found.contains(i.id) {
-            Button { open = i } label: { VStack(alignment: .leading, spacing: 5) { Group { if let p = i.img { Pic(topic: topic, name: p) } }.padding([.flags, .capitals, .weapons].contains(topic) ? 8 : 0).frame(height: 100).background(Color.white).clipShape(RoundedRectangle(cornerRadius: 16)); Text(tr(i.n)).font(.text(13, 500)).lineLimit(2).multilineTextAlignment(.leading) } }.buttonStyle(Press())
+            Button { open = i } label: { VStack(alignment: .leading, spacing: 5) { Group { if let p = i.img { Pic(topic: topic, name: p, fill: true) } }.padding([.flags, .capitals, .weapons].contains(topic) ? 8 : 0).frame(height: 100).background(Color.white).clipShape(RoundedRectangle(cornerRadius: 16)); Text(tr(i.n)).font(.text(13, 500)).lineLimit(2).multilineTextAlignment(.leading) } }.buttonStyle(Press())
         } else {
             VStack(alignment: .leading, spacing: 5) { RoundedRectangle(cornerRadius: 16).strokeBorder(Color(0x8FA9AC), style: StrokeStyle(lineWidth: 2, dash: [6, 5])).overlay(Text("?").font(.head(28)).foregroundColor(Color(0x4F6A72))).frame(height: 100); Text(L("Не найдено", "Not found", "Topilmagan")).font(.text(13)).foregroundColor(Color(0x4F6A72)) }
         }

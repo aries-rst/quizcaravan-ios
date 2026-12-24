@@ -49,7 +49,7 @@ struct GameView: View {
             VStack(alignment: .leading, spacing: 3) { Text(tr(ask.item.c)).font(.head(24)).foregroundColor(Color(t.color)); q(t.question, 19) }
             options
         case .sea:
-            box(ph, Color(0x050B12)) { Pic(topic: t, name: ask.item.img ?? "").blur(radius: done ? 0 : [16, 9, 4, 0][g.used]).animation(.easeOut(duration: 0.4), value: g.used) }
+            box(ph, Color(0x050B12)) { Pic(topic: t, name: ask.item.img ?? "", fill: done).blur(radius: done ? 0 : [16, 9, 4, 0][g.used]).animation(.easeOut(duration: 0.4), value: g.used) }
             if !done {
                 HStack(spacing: 8) {
                     Text(L("Воздух", "Air", "Havo")).font(.text(15)).foregroundColor(.white)
@@ -73,7 +73,7 @@ struct GameView: View {
             if !done && g.used < 2 { Button { g.more() } label: { Text(L("Открыть ещё одну роль", "Open one more role", "Yana bitta rolni ochish")).font(.text(16, 600)).frame(maxWidth: .infinity, minHeight: 46).background(RoundedRectangle(cornerRadius: 14).strokeBorder(Pal.ink, lineWidth: 2)) }.buttonStyle(Press()) }
             options
         default:
-            box(ph, t == .weapons ? .white : Pal.ink) { Pic(topic: t, name: ask.item.img ?? "").padding(t == .weapons ? 8 : 0) }
+            box(ph, t == .weapons ? .white : Pal.ink) { Pic(topic: t, name: ask.item.img ?? "", fill: done).padding(t == .weapons ? 8 : 0) }
             q(t.question); options
         }
     }

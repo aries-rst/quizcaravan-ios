@@ -71,11 +71,12 @@ enum Pics {
 /// A picture that fills its box when the proportions allow it, otherwise is shown whole
 struct Pic: View {
     let topic: Topic, name: String
-    var whole = false
+    /// whole: show it all; fill: always fill the box (small cells, the shrunk picture after the answer)
+    var whole = false, fill = false
     var body: some View {
         GeometryReader { g in
             if let i = Pics.get(topic.rawValue, name) {
-                let a = i.size.width / i.size.height, b = g.size.width / max(g.size.height, 1), fit = whole || topic == .flags || topic == .capitals || topic == .weapons || a / b < 0.62 || a / b > 1.9
+                let a = i.size.width / i.size.height, b = g.size.width / max(g.size.height, 1), fit = whole || topic == .flags || topic == .capitals || topic == .weapons || (!fill && (a / b < 0.62 || a / b > 1.9))
                 Image(uiImage: i).resizable().renderingMode(topic == .capitals ? .template : .original).interpolation(.medium).aspectRatio(contentMode: fit ? .fit : .fill)
                     .foregroundColor(Color(Topic.capitals.color)).frame(width: g.size.width, height: g.size.height, alignment: fit ? .center : .init(horizontal: .center, vertical: a < 1 ? .top : .center)).clipped()
             }
