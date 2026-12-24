@@ -2,8 +2,8 @@
 import sys, os
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 W, H = 1320, 2868; D = sys.argv[1]; F = "QuizCaravan/Res/fonts/Rubik-Bold.ttf"
-P = [("map", "#C8372D", "1,354 questions\nin 11 cities", "1354 вопроса\nв 11 городах"), ("flags", "#0B7A70", "Find the\nright flag", "Найдите\nнужный флаг"), ("sea_2", "#14598C", "Who is hiding\nin the deep?", "Кто прячется\nв глубине?"), ("dino_0_a", "#7A4A12", "A fact after\nevery answer", "Факт после\nкаждого ответа"),
-     ("capitals", "#2F6B2C", "Capitals by\nthe outline", "Столицы\nпо силуэту"), ("movies_1", "#5B3A8C", "Guess the actor\nby the roles", "Угадайте актёра\nпо ролям"), ("truelie_4", "#A12C5C", "Fact\nor myth?", "Правда\nили миф?"), ("shelf", "#4A4F1E", "Collect\nyour finds", "Собирайте\nнаходки")]
+P = [("map", "#3A1B6B", "1,354 questions\nin 11 cities", "1354 вопроса\nв 11 городах"), ("flags", "#A32A24", "Find the\nright flag", "Найдите\nнужный флаг"), ("sea_2", "#14598C", "Who is hiding\nin the deep?", "Кто прячется\nв глубине?"), ("dino_0_a", "#8A560C", "A fact after\nevery answer", "Факт после\nкаждого ответа"),
+     ("capitals", "#0B7A70", "Capitals by\nthe outline", "Столицы\nпо силуэту"), ("movies_1", "#3A42B0", "Guess the actor\nby the roles", "Угадайте актёра\nпо ролям"), ("truelie_4", "#6A3FC0", "Fact\nor myth?", "Правда\nили миф?"), ("shelf", "#2F7A2A", "Collect\nyour finds", "Собирайте\nнаходки")]
 for l, loc, k in (("en", "en-US", 2), ("ru", "ru", 3)):
     os.makedirs(f"store/{loc}", exist_ok=True)
     for n, p in enumerate(P):
